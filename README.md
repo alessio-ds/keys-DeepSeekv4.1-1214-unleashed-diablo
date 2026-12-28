@@ -3,6 +3,7 @@
 **Instructions only.** This is not a checkpoint, not a fork of Mia’s 4× kit, and not DeepSeek’s weights.
 
 - **4× DGX Spark:** serve with **[MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks](https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks)** (`dsgb10`), then splice the Keys sidecar into a **copy** of DeepSeek’s 1214 pack (or Mia’s `rank{N}.dsw` files).
+- **4× DGX Spark (alternative engine):** **[knapcio/ds41-fast](https://github.com/knapcio/ds41-fast)** via the community fork **[alessio-ds/ds41-fast](https://github.com/alessio-ds/ds41-fast)** (branch `ablit`) does apply + verify + pack in one opt-in command: `ABLIT=1 scripts/ablit_pack.sh`. Details: **[DS41FAST.md](DS41FAST.md)**.
 - **Mac Studio (Apple Silicon, 512 GB):** serve with **[Ash Hart / TensorFold](https://github.com/ashhart/TensorFold)** DSV41 Metal (`tensorfold-dsv41`, 1.4.2+), then `./mac/oneshot.sh`. Details: **[mac/MAC.md](mac/MAC.md)**.
 
 <p>
@@ -85,6 +86,20 @@ cd keys-DeepSeekv4.1-1214-unleashed-diablo
 ```
 
 Gated 2026-12-14 on a 512 GB M5 Ultra: refusal32 **32/32**, cyber **22/22** (thinking off). Engram stays stock. Details: **[mac/MAC.md](mac/MAC.md)**.
+
+**D — ds41-fast (4× DGX Spark, TP4)** — alternative engine with an opt-in `ABLIT=1` fork (`alessio-ds/ds41-fast`, branch `ablit`):
+
+```bash
+git clone -b ablit https://github.com/alessio-ds/ds41-fast && cd ds41-fast
+hf download deepseek-ai/DeepSeek-V4.1-Flash-1214 \
+  --revision 1589ebaad349c28fa53ee02584ff0b48c1728522 \
+  --local-dir ~/models/DeepSeek-V4.1-Flash-1214
+ABLIT=1 scripts/ablit_pack.sh \
+  --model-dir ~/models/DeepSeek-V4.1-Flash-1214 \
+  --pack-dir ~/models/ds41-pack-tp4 --world-size 4
+```
+
+Builds and verifies a hardlinked index-remap view of the stock checkpoint (stock is never modified; ~1.1 GB extra), then packs it. Gated overlay download needs `hf auth login` after accepting the HF terms (or set `ABLIT_OVERLAY=...`). Not yet measured on ds41-fast. Details: **[DS41FAST.md](DS41FAST.md)**.
 
 ---
 
